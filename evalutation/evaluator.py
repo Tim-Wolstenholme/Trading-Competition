@@ -60,7 +60,7 @@ class StrategyEvaluator:
 
     def match_on_offers(self, order, orderbook):
         price_levels = list(orderbook["offers"].keys)
-        # CR fbicknell: this only works for incoming bids
+
         for level in price_levels:
             if order.price <= int(level):
                 match_amount = min(order.quantity, -orderbook[level])
@@ -71,6 +71,20 @@ class StrategyEvaluator:
             level = orderbook["bids"].get(str(order.price), [0, 0])
             level[1] += order.quantity
             orderbook["bids"][str(order.price)] = level
+
+    def match_on_bids(self, order, orderbook):
+        price_levels = list(orderbook["bids"].keys)
+
+        for level in price_levels:
+            if order.price >= int(level):
+                match_amount = min(-order.quantity, orderbook[level])
+                order.quantity += match_amount
+                orderbook[level] -= match_amount
+                # TODO: update position
+        if order.quantity > 0:
+            level = orderbook["offers"].get(str(order.price), [0, 0])
+            level[1] += order.quantity
+            orderbook["offers"][str(order.price)] = level
 
     def order_match(self, orders, orderbook):
         # Thinking of doing something like an acceptance probability in mcmc for if a trade gets matched, i.e.

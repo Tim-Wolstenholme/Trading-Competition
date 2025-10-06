@@ -40,7 +40,7 @@ class StrategyEvaluator:
         self.trader_data = {}
         self.analytics = {"pnl": [], "position": {}}
         self.strat = Trader()
-        self.position = {}
+        self.position = dict(zip(PRODUCTS, [0]*PRODUCTS))
         self.pnl = 0
 
     def data_importer(self):
@@ -67,6 +67,7 @@ class StrategyEvaluator:
                 order.quantity -= match_amount
                 orderbook[level] += match_amount  # offers are negative
                 # TODO: update position
+
         if order.quantity > 0:
             level = orderbook["bids"].get(str(order.price), [0, 0])
             level[1] += order.quantity
@@ -108,29 +109,18 @@ class StrategyEvaluator:
             sell_orders = {}
             for product in PRODUCTS:
                 if data.prices[product]["bid1"]:
-                    sell_orders[product][data.prices[product]["bid1"]] = data.prices[
-                        product
-                    ]["bid1vol"]
+                    sell_orders[product][data.prices[product]["bid1"]] = [data.prices[product]["bid1vol"],0]
                     if data.prices[product]["bid2"]:
-                        sell_orders[product][data.prices[product]["bid2"]] = (
-                            data.prices[product]["bid2Volume"]
-                        )
+                        sell_orders[product][data.prices[product]["bid2"]] = [data.prices[product]["bid2Volume"],0]
+
                         if data.prices[product]["bid3"]:
-                            sell_orders[product][data.prices[product]["bid3"]] = (
-                                data.prices[product]["bid3Volume"]
-                            )
+                            sell_orders[product][data.prices[product]["bid3"]] = [data.prices[product]["bid3Volume"],0]
                 if data.prices[product]["offer1"]:
-                    buy_orders[product][data.prices[product]["offer1"]] = data.prices[
-                        product
-                    ]["offer1Volume"]
+                    buy_orders[product][data.prices[product]["offer1"]] = [data.prices[product]["offer1Volume"],0]
                     if data.prices[product]["offer2"]:
-                        buy_orders[product][data.prices[product]["offer2"]] = (
-                            data.prices[product]["offer2Volume"]
-                        )
+                        buy_orders[product][data.prices[product]["offer2"]] = [data.prices[product]["offer2Volume"],0]
                         if row["offer3"]:
-                            buy_orders[product][data.prices[product]["offer3"]] = (
-                                data.prices[product]["offer3Volume"]
-                            )
+                            buy_orders[product][data.prices[product]["offer3"]] = [data.prices[product]["offer3Volume"],0]
             orderbook = {"offers": sell_orders, "bids": buy_orders}
             state = TradingState(
                 self.trader_data, index, buy_orders, sell_orders, self.position

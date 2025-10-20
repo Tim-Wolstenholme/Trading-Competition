@@ -26,4 +26,19 @@ class TradingState(object):
         self.buy_orders = buy_orders
         self.sell_orders = sell_orders
 
+class RFQ:
+    def __init__(self, product):
+        self.product = product
+
+    #Added inherent randomness within the distribution by using np random
+    def accept(self, quoted,prices):
+        pct_diff = abs(quoted - prices[self.product])
+        std_dev_factor = 1+np.random.random()
+        alpha = 1/(1+(std_dev_factor*pct_diff)**2.5)
+        prob = min(alpha,1)
+        if np.random.random() < prob:
+            return True
+        return False
+
+
 

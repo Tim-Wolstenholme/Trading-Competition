@@ -48,7 +48,7 @@ class Visualiser:
                 for trace in prod_plot.data:
                     fig.add_trace(trace,row=i+2,col=j+1)
                     print(PRODUCTS[prod_idx])
-                prod_idx +=1
+                prod_idx += 1
         return fig
 
     def display_visualisation(self):
